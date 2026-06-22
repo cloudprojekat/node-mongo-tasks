@@ -1,0 +1,36 @@
+name: Test Pipeline
+
+on:
+  push:
+    branches: [ "test" ]
+  pull_request:
+    branches: [ "test" ]
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+    
+    # Podižemo privremenu bazu za testiranje
+    services:
+      mongodb:
+        image: mongo:latest
+        ports:
+          - 27017:27017
+
+    steps:
+      - name: Checkout kod
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Instalacija zavisnosti
+        run: npm install
+
+      - name: Integracioni testovi
+        run: npm test --if-present
+
+      - name: Build Docker slike
+        run: docker build -t node-mongo-tasks:test-v${{ github.run_number }} .
